@@ -39,7 +39,7 @@ qsa('.js-embed').forEach(btn=>btn.addEventListener('click',()=>{
   const cover=btn.closest('.post-cover'),url=new URL(btn.dataset.permalink);
   if(url.hostname!=='www.instagram.com'||!/^\/primary_school_teaching\/(p|reel)\/[A-Za-z0-9_-]+\/$/.test(url.pathname))return;
   const frame=document.createElement('iframe');
-  frame.title=btn.getAttribute('aria-label')||'Public Instagram post';frame.src=url.href+'embed/captioned/';frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;
+  frame.title=btn.getAttribute('aria-label')||'Public Instagram post';frame.src='https://www.instagram.com'+url.pathname.replace('/primary_school_teaching','')+'embed/captioned/';frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;
   cover.classList.add('is-embedded');cover.replaceChildren(frame);
 }));
 qsa('.js-map').forEach(btn=>btn.addEventListener('click',()=>{
