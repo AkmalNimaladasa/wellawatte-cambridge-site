@@ -112,7 +112,7 @@ function makeStage(panel,canvas,draw){
 (function hero(){
   const canvas=qs('#sculpture');if(!canvas)return;
   const panel=canvas.parentElement;
-  let mx=0,my=0,ax=0,ay=0,spin=0,vel=0,drag=null,moved=0,hover=-1,t0=0,hits=[];
+  let mx=0,my=0,ax=0,ay=0,spin=0,vel=0,drag=null,moved=0,hover=-1,t0=0,hits=[],over=false,slow=1,oa=0,lastT=0;
   const pal=[['#dfef87','#98ac56','#c1cf6b'],['#efebce','#a49f7d','#cfcaab'],['#a8c981','#5f864f','#86a768'],['#e5a283','#b77055','#cc8768']];
   const specs=[{r:1.18,th:.28,h:.11},{r:1.09,th:.23,h:.34},{r:1.04,th:.35,h:-.12},{r:1.19,th:.24,h:.21}];
   const badges=[{label:'Maths',href:'classes.html#maths',g:'÷'},{label:'English',href:'classes.html#english',g:'Aa'},{label:'Science',href:'classes.html#science',g:'flask'}];
@@ -126,6 +126,7 @@ function makeStage(panel,canvas,draw){
     const s=Math.min(w,h)*.255,px=w/2,py=h*.5,still=reduced.matches;
     if(!still&&!t0&&t>50)t0=t;
     const k=still?1:(t0?clamp((t-t0)/1900):0),open=1-ease(k);
+    const dt=lastT?Math.min(50,t-lastT):16;lastT=t;slow+=((over?.08:1)-slow)*.08;if(!still)oa+=dt*.00016*slow;
     if(!drag){spin+=vel;vel*=.94;spin*=.987;}
     const sc=still?0:clamp(scrollY/Math.max(1,innerHeight));
     const drift=still?0:Math.sin(t*.00077)*.1;
@@ -160,7 +161,7 @@ function makeStage(panel,canvas,draw){
       });
     });
     const bs=[];
-    badges.forEach((bd,i)=>{const a=(still?0:t*.00016)+i*TAU/3+.4,p=proj(Math.cos(a)*(1.58+open*.5),Math.sin(a)*(1.58+open*.5),.06+(still?0:Math.sin(t*.0011+i*2)*.05));items.push({badge:i,p,d:p.d});});
+    badges.forEach((bd,i)=>{const a=oa+i*TAU/3+.4,p=proj(Math.cos(a)*(1.58+open*.5),Math.sin(a)*(1.58+open*.5),.06+(still?0:Math.sin(t*.0011+i*2)*.05));items.push({badge:i,p,d:p.d});});
     items.sort((a,b)=>a.d-b.d);
     hits=[];
     items.forEach(it=>{
@@ -189,7 +190,8 @@ function makeStage(panel,canvas,draw){
     const b=panel.getBoundingClientRect();ax=2*pt.x/b.width-1;ay=2*pt.y/b.height-1;
     const hv=pick(pt);if(hv!==hover){hover=hv;if(hv>=0)tick();panel.classList.toggle('pick',hv>=0);}
   });
-  panel.addEventListener('pointerleave',()=>{ax=ay=0;hover=-1;panel.classList.remove('pick');});
+  panel.addEventListener('pointerenter',()=>{over=true;});
+  panel.addEventListener('pointerleave',()=>{over=false;ax=ay=0;hover=-1;panel.classList.remove('pick');});
   panel.addEventListener('pointerdown',e=>{if(reduced.matches){const i=pick(local(e));if(i>=0)location.href=badges[i].href;return;}drag=e.clientX;moved=0;vel=0;panel.setPointerCapture?.(e.pointerId);panel.classList.add('grab');});
   const up=e=>{const was=drag!==null;drag=null;panel.classList.remove('grab');if(was&&moved<.04){const i=pick(local(e));if(i>=0){chime(true);location.href=badges[i].href;}}};
   panel.addEventListener('pointerup',up);panel.addEventListener('pointercancel',()=>{drag=null;panel.classList.remove('grab');});

@@ -1,6 +1,6 @@
 from pathlib import Path
 base=Path(__file__).parent
-V='v=4'
+V='v=5'
 nav=[('index.html','Home'),('classes.html','Classes'),('approach.html','Approach'),('classroom.html','Classroom'),('enrol.html','Enrol')]
 ig='https://www.instagram.com/primary_school_teaching/'
 wa='https://wa.me/94778457479'
